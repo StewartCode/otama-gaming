@@ -13,13 +13,15 @@ void main()
     
     float distance = length(uv - center);
 
-    float pupil = step(0.13, distance);
+    float edge = fwidth(distance);
+    float pupil = smoothstep(0.13 - edge, 0.13 + edge, distance);
 
     float blink = uv.y -= (blinkValue + 0.2);
 
     blink = step(0.1, blink * -1.0);
 
-    float o = pupil * blink;
+    // The eyelid is the same blue as Otama
+    vec3 color = mix(vec3(0.0, 0.6, 1.0), vec3(pupil), blink);
 
-    gl_FragColor = vec4(o, o, o, 1.0);
+    gl_FragColor = vec4(color, 1.0);
 }

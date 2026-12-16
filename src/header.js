@@ -12,7 +12,9 @@ export default class Header {
 
   start() {
     this.instance.innerHTML = `
-        <div>
-        </div>`;
+      <nav class="nav" aria-label="Main">
+        <a href="#games">Games</a>
+        <a href="https://otama-studios.itch.io">itch.io</a>
+      </nav>`;
   }
 }

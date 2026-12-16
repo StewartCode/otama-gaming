@@ -25,6 +25,7 @@ export default class App {
   start() {
     // Options
     this.canvas = document.querySelector("#webgl");
+    this.paused = false;
 
     // Setup
     this.sizes = new Sizes();
@@ -43,6 +44,11 @@ export default class App {
       this.resize();
     });
 
+    // Leave the GPU to the game while one is being played
+    document.addEventListener("player:toggle", (event) => {
+      this.paused = event.detail.open;
+    });
+
     // Time tick event
     this.time.on("tick", () => {
       this.update();
@@ -56,6 +62,8 @@ export default class App {
   }
 
   update() {
+    if (this.paused) return;
+
     this.camera.update();
     this.world.update();
     this.renderer.update();

@@ -78,15 +78,10 @@ export default class Eye {
   animation() {
 
     this.blinkAnimation();
+  }
 
-    document.addEventListener("mousemove", (e) => {
-      let x = e.clientX / this.app.sizes.width;
-      let y = e.clientY / this.app.sizes.height;
-
-      x = x * 2.0 - 1.0;
-      y = y * 2.0 - 0.7;
-
-      this.instance.rotation.set(y * Math.PI * 0.25, x * Math.PI * 0.25, 0);
-    });
+  // x and y run from -1 to 1
+  look(x, y) {
+    this.instance.rotation.set(y * Math.PI * 0.25, x * Math.PI * 0.25, 0);
   }
 }

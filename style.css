@@ -1,151 +1,645 @@
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  /* Taken from the ripple shader and from Otama */
+  --red: #ff4545;
+  --blue: #0099ff;
+  --white: #ffffff;
+  /* The original navy text colour, deepened so it stays readable on the red */
+  --ink: #101b26;
+  --mist: #a9bccd;
+
+  --display: "Dela Gothic One", "Arial Black", sans-serif;
+  --body: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --gutter: clamp(1rem, 2.8vw, 3rem);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  font-family: var(--body);
+  font-size: 100%;
   line-height: 1.5;
-  font-weight: 400;
+  color: var(--ink);
+  background-color: var(--red);
+  color-scheme: light;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
 }
 
-a {
-  font-weight: 500;
-  color: #002aff;
-  text-decoration: inherit;
+html {
+  /* Filtering hides games; the page should stay put, not follow them */
+  overflow-anchor: none;
 }
-a:hover {
-  color: #000dff;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
   min-width: 320px;
-  min-height: 100vh;
-  /* background-color: #000dff; */
-  background-color: transparent;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
 }
 
-#app {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
-}
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.vanilla:hover {
-  filter: drop-shadow(0 0 2em #f7df1eaa);
-}
-
-.card {
-  padding: 2em;
-}
-
-.read-the-docs {
-  color: #888;
+a {
+  color: inherit;
 }
 
 button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
 }
 
-
-.iframe-container {
-  margin-top: 10px;
+[hidden] {
+  display: none !important;
 }
 
-.active {
-  display: block;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.grid-container {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-gap: 10px;
-  padding: 10px;
-}
-.grid-item {
-  /* border: 1px solid #ddd; */
-  padding: 20px;
-  text-align: center;
-}
-
-.webgl
-{
-    position: fixed;
-    top: 0;
-    left: 0;
-    outline: none;
-    z-index: -10;
-}
-
-#header{
+.webgl {
   position: fixed;
   top: 0;
-  width: 100%;
-  background-color: #242424;
-  color: white;
-  background-color: transparent;
-  opacity: 1;
-  text-align: center;
+  left: 0;
+  z-index: -10;
 }
 
-#footer {
+/* The spots Otama hangs in; a press there gives the cheeks a squeeze */
+[data-otama] {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
 
-  position: fixed;
-  bottom: 0;
+/* Header */
+
+#header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  padding: var(--gutter);
+  pointer-events: none;
+}
+
+.nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.nav a {
+  pointer-events: auto;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+/* Hero */
+
+.hero {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: var(--gutter);
+}
+
+.hero__solo {
+  display: none;
+}
+
+.wordmark {
+  /* "OTAMA" is just under 4.8em wide, so this fills the line */
+  font-family: var(--display);
+  font-size: min(calc(100cqw / 4.8), 48svh);
+  font-weight: 400;
+  line-height: 0.86;
+  white-space: nowrap;
+}
+
+.wordmark__o {
+  position: relative;
+  display: inline-block;
+}
+
+.wordmark__letter {
+  transition: opacity 0.25s;
+}
+
+.wordmark__o:has(.is-occupied) .wordmark__letter {
+  opacity: 0;
+}
+
+.wordmark__slot {
+  position: absolute;
+  /* The middle of the capitals, which sit low in the line */
+  top: 61%;
+  left: 50%;
+  width: 0.88em;
+  transform: translate(-50%, -50%);
+}
+
+.hero__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: clamp(1.5rem, 4svh, 3rem);
+}
+
+.hero__lead {
+  max-width: 27em;
+  font-size: clamp(1.25rem, 2vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.button {
+  flex: none;
+  padding: 1.1em 1.8em;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.button:hover {
+  background: var(--blue);
+  color: var(--ink);
+}
+
+/* Games */
+
+.games {
+  display: grid;
+  grid-template-columns: minmax(16rem, 24vw) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gutter);
+  /* Stops the page jumping when a filter leaves only a game or two */
+  min-height: 100svh;
+  padding: var(--gutter);
+}
+
+.games__side {
+  position: sticky;
+  top: 0;
+  padding-top: clamp(4rem, 15svh, 9rem);
+}
+
+.games__dock {
+  width: clamp(7rem, min(13vw, 24svh), 13rem);
+}
+
+.games__title {
+  margin-top: clamp(1.25rem, 4svh, 2.5rem);
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 4.2vw, 4.25rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.games__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: clamp(1rem, 3svh, 1.75rem);
+}
+
+.filter {
+  padding: 0.7em 1.1em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--white);
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.filter__count {
+  margin-left: 0.2em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter:hover {
+  background: var(--blue);
+}
+
+.filter[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.filter:focus-visible {
+  outline-color: var(--ink);
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 1.75rem 1.25rem;
+  padding: 1.5rem;
+  border-radius: 2rem;
+  background: var(--ink);
+  color: var(--white);
+  list-style: none;
+}
+
+.shelf__item.is-lead {
+  grid-area: span 2 / span 2;
+}
+
+.shelf__note {
+  grid-column: span var(--fill-3);
+  display: flex;
+  align-items: flex-end;
+  min-height: 9rem;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: var(--blue);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(1.125rem, 1.7vw, 1.625rem);
+  line-height: 1.2;
+}
+
+.has-one .shelf__note {
+  grid-area: span 2 / span 1;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   width: 100%;
-  background-color: #242424;
-  color: white;
-  background-color: transparent;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: none;
+  text-align: left;
+}
+
+.tile__shot {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--blue);
+}
+
+.tile__shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Keeps the edges of the screenshots out of view */
+  transform: scale(1.02);
+  transition: transform 0.6s var(--ease);
+}
+
+.tile__play {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: 3rem;
+  fill: var(--blue);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.2s, transform 0.4s var(--ease);
+}
+
+.tile__play path {
+  fill: var(--ink);
+}
+
+.tile__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  line-height: 1.25;
+}
+
+.tile__name {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition: color 0.2s;
+}
+
+.tile__tag {
+  flex: none;
+  color: var(--mist);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.is-lead .tile__shot {
+  flex: 1 0 auto;
+}
+
+.is-lead .tile__name {
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  font-weight: 400;
+}
+
+.is-lead .tile__play {
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: 4.5rem;
+}
+
+.tile:hover .tile__name,
+.tile:focus-visible .tile__name {
+  color: var(--blue);
+}
+
+.tile:hover .tile__shot img,
+.tile:focus-visible .tile__shot img {
+  transform: scale(1.07);
+}
+
+.tile:hover .tile__play,
+.tile:focus-visible .tile__play {
   opacity: 1;
-  text-align: center;
+  transform: none;
+}
+
+/* Footer */
+
+#footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gutter);
+  min-height: 78svh;
+  padding: var(--gutter);
+}
+
+.footer__bye {
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 7.2vw, 7.5rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.footer__info {
+  max-width: 27em;
+  margin-top: 1.5rem;
+  font-size: clamp(1.1875rem, 1.7vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.footer__info a {
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.footer__slot {
+  flex: none;
+  width: clamp(9rem, 20vw, 19rem);
+  /* Far enough in for the tip of the neck to stay behind the games */
+  margin-right: 17vw;
+}
+
+/* Player */
+
+html:has(.player[open]) {
+  overflow: hidden;
+}
+
+.player {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ink);
+  color: var(--white);
+  transition: opacity 0.25s, transform 0.4s var(--ease);
+}
+
+.player[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+@starting-style {
+  .player[open] {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+.player__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem var(--gutter);
+}
+
+.player__title {
+  font-family: var(--display);
+  font-size: clamp(1.125rem, 2vw, 1.625rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.player__close {
+  flex: none;
+  padding: 0.8em 1.3em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 0.2s;
+}
+
+.player__close:hover {
+  background: var(--blue);
+}
+
+.player__close:focus-visible {
+  outline-color: var(--white);
+}
+
+.player__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 1rem 1rem;
+}
+
+.player__frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: center / cover;
+}
+
+/* The screenshot only stands in until the game has loaded */
+.player__frame:has(.is-loaded) {
+  background: none !important;
+}
+
+.player__frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.player__frame iframe.is-loaded {
+  opacity: 1;
+}
+
+/* Filtering slides the games into place */
+
+::view-transition-group(*) {
+  animation-duration: 0.4s;
+  animation-timing-function: var(--ease);
+}
+
+/* Smaller screens */
+
+@media (max-width: 1100px) {
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shelf__item.is-lead {
+    grid-area: auto / span 2;
+  }
+
+  .shelf__note,
+  .has-one .shelf__note {
+    grid-area: auto / span var(--fill-2);
+  }
+}
+
+@media (max-width: 760px) {
+  /* Otama gets a spot of their own above the full word */
+  .hero__solo {
+    display: block;
+    width: min(58vw, 34svh);
+    margin: 0 auto clamp(1.5rem, 5svh, 3rem);
+  }
+
+  .nav {
+    justify-content: space-between;
+  }
+
+  .wordmark__slot,
+  .games__dock {
+    display: none;
+  }
+
+  .hero__foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .games {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 0;
+  }
+
+  .games__side {
+    position: static;
+    padding: 2rem var(--gutter) 0;
+  }
+
+  .shelf {
+    gap: 1.25rem 0.75rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+  }
+
+  .tile {
+    gap: 0.5rem;
+  }
+
+  .tile__name {
+    font-size: 1rem;
+  }
+
+  .shelf__note {
+    font-size: 1.5rem;
+  }
+
+  #footer {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    justify-content: flex-start;
+    min-height: 0;
+  }
+
+  .footer__slot {
+    width: min(50vw, 14rem);
+    margin: clamp(5rem, 22svh, 11rem) auto 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

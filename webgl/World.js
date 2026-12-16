@@ -4,6 +4,8 @@ import fragmentShader from "../shaders/background/fragment.glsl";
 import vertexShader from "../shaders/background/vertex.glsl";
 import OtamaModel from "./OtamaModel";
 
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 export default class World {
   constructor() {
     this.app = new App();
@@ -13,25 +15,28 @@ export default class World {
   }
 
   start() {
-    const fov = this.app.camera.instance.fov * (Math.PI / 180);
-    const height = 2 * Math.tan(fov / 2) * this.app.camera.instance.position.z;
-    const width = height * this.app.camera.instance.aspect;
+    this.geometry = new THREE.PlaneGeometry(2, 2);
 
-    this.geometry = new THREE.PlaneGeometry(width, height);
-
-    this.material = new THREE.ShaderMaterial(
-      { 
-        // color: "#000dff",
-        fragmentShader,
-        vertexShader,
-        uniforms: {
-          time: {
-            value: this.app.time.elapsedTime,
-          }
-        }
-      }
-    );
+    this.material = new THREE.ShaderMaterial({
+      fragmentShader,
+      vertexShader,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        time: {
+          value: 0,
+        },
+        aspect: {
+          value: this.app.sizes.width / this.app.sizes.height,
+        },
+        center: {
+          value: new THREE.Vector2(0.5, 0.5),
+        },
+      },
+    });
     this.instance = new THREE.Mesh(this.geometry, this.material);
+    this.instance.frustumCulled = false;
+    this.instance.renderOrder = -1;
 
     this.app.scene.add(this.instance);
   }
@@ -42,19 +47,25 @@ export default class World {
   }
 
   resize() {
-    const fov = this.app.camera.instance.fov * (Math.PI / 180);
-    const height = 2 * Math.tan(fov / 2) * Math.abs(this.app.camera.instance.position.z);
-    const width = height * this.app.camera.instance.aspect;
-
-    this.geometry.dispose();
-    this.geometry = new THREE.PlaneGeometry(width, height);
-    this.instance.geometry = this.geometry;
+    this.material.uniforms.aspect.value =
+      this.app.sizes.width / this.app.sizes.height;
   }
 
   update() {
-    this.instance.material.uniforms.time.value = this.app.time.elapsed * 0.0012;
-    if (this.otamaModel) {
-      this.otamaModel.update();
+    // Capped so nothing jumps after the tab or the scene has been paused
+    const delta = Math.min(this.app.time.delta, 50) / 1000;
+
+    this.otamaModel.update(delta);
+
+    if (!calm.matches) {
+      this.material.uniforms.time.value += delta * 0.9;
     }
+
+    // The rings come from wherever Otama is hanging
+    const { x, y } = this.otamaModel.spot;
+    this.material.uniforms.center.value.set(
+      x / this.app.sizes.width,
+      1 - y / this.app.sizes.height
+    );
   }
 }
